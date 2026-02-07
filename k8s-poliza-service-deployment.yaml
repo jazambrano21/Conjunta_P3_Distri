@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: poliza-service-deployment
+  labels:
+    app: poliza-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: poliza-service
+  template:
+    metadata:
+      labels:
+        app: poliza-service
+    spec:
+      containers:
+      - name: poliza-service
+        image: poliza-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8087
+        env:
+        - name: POLIZA_DB_URL
+          value: "jdbc:postgresql://poliza-db-service:5432/poliza_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC"
+        - name: POLIZA_DB_USERNAME
+          value: "postgres"
+        - name: POLIZA_DB_PASSWORD
+          value: "postgrespassword"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: poliza-service-service
+spec:
+  selector:
+    app: poliza-service
+  ports:
+    - protocol: TCP
+      port: 8087
+      targetPort: 8087
+  type: NodePort

@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Base de datos para Generic-Service
+  generic-db:
+    image: mysql:8.0
+    container_name: generic-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${GENERIC_DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${GENERIC_DB_NAME:-generic_db}
+    ports:
+      - "${GENERIC_DB_PORT:-3313}:3306"
+    volumes:
+      - generic_db_data:/var/lib/mysql
+    networks:
+      - farmacia-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Generic-Service
+  generic-service:
+    build:
+      context: ./Api
+      dockerfile: Dockerfile
+    container_name: generic-service
+    ports:
+      - "${GENERIC_SERVICE_PORT:-8086}:8086"
+    environment:
+      GENERIC_DB_URL: jdbc:mysql://generic-db:3306/${GENERIC_DB_NAME:-generic_db}?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      GENERIC_DB_USERNAME: root
+      GENERIC_DB_PASSWORD: ${GENERIC_DB_ROOT_PASSWORD:-rootpassword}
+    depends_on:
+      generic-db:
+        condition: service_healthy
+    networks:
+      - farmacia-network
+    restart: unless-stopped
+
+volumes:
+  generic_db_data:
+
+networks:
+  farmacia-network:
+    driver: bridge

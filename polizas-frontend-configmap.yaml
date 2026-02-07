@@ -1,0 +1,898 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: polizas-frontend-config
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sistema de Emisión de Pólizas</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1400px;
+                margin: 0 auto;
+                background: white;
+                border-radius: 15px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                overflow: hidden;
+            }
+
+            .header {
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                color: white;
+                padding: 30px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+                margin-bottom: 10px;
+            }
+
+            .header p {
+                font-size: 1.1em;
+                opacity: 0.9;
+            }
+
+            .tabs {
+                display: flex;
+                background: #f8f9fa;
+                border-bottom: 2px solid #e1e5e9;
+            }
+
+            .tab {
+                flex: 1;
+                padding: 15px;
+                text-align: center;
+                cursor: pointer;
+                border: none;
+                background: transparent;
+                font-size: 14px;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+            .tab:hover {
+                background: #e9ecef;
+            }
+
+            .tab.active {
+                background: white;
+                border-bottom: 3px solid #4facfe;
+                color: #4facfe;
+            }
+
+            .content {
+                padding: 30px;
+            }
+
+            .tab-content {
+                display: none;
+            }
+
+            .tab-content.active {
+                display: block;
+            }
+
+            .form-section {
+                background: #f8f9fa;
+                padding: 25px;
+                border-radius: 10px;
+                margin-bottom: 30px;
+            }
+
+            .form-section h2 {
+                color: #333;
+                margin-bottom: 20px;
+                font-size: 1.5em;
+            }
+
+            .form-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .form-group {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .form-group label {
+                font-weight: 600;
+                color: #555;
+                margin-bottom: 5px;
+            }
+
+            .form-group input, .form-group select {
+                padding: 12px;
+                border: 2px solid #e1e5e9;
+                border-radius: 8px;
+                font-size: 14px;
+                transition: all 0.3s ease;
+            }
+
+            .form-group input:focus, .form-group select:focus {
+                outline: none;
+                border-color: #4facfe;
+                box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+            }
+
+            .btn {
+                padding: 12px 24px;
+                border: none;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+            }
+
+            .btn-secondary {
+                background: #6c757d;
+                color: white;
+            }
+
+            .btn-danger {
+                background: #dc3545;
+                color: white;
+            }
+
+            .btn-warning {
+                background: #ffc107;
+                color: #212529;
+            }
+
+            .data-section h2 {
+                color: #333;
+                margin-bottom: 20px;
+                font-size: 1.5em;
+            }
+
+            .data-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 20px;
+            }
+
+            .data-card {
+                background: white;
+                border: 1px solid #e1e5e9;
+                border-radius: 10px;
+                padding: 20px;
+                transition: all 0.3s ease;
+                position: relative;
+            }
+
+            .data-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            }
+
+            .data-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: start;
+                margin-bottom: 15px;
+            }
+
+            .data-title {
+                font-size: 1.2em;
+                font-weight: 600;
+                color: #333;
+                margin-bottom: 5px;
+            }
+
+            .data-subtitle {
+                background: #e3f2fd;
+                color: #1976d2;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 0.8em;
+                font-weight: 500;
+            }
+
+            .data-price {
+                font-size: 1.5em;
+                font-weight: 700;
+                color: #4caf50;
+                margin: 10px 0;
+            }
+
+            .data-description {
+                color: #666;
+                font-size: 0.9em;
+                margin-bottom: 15px;
+                line-height: 1.4;
+            }
+
+            .data-meta {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+                font-size: 0.85em;
+            }
+
+            .status {
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 0.8em;
+                font-weight: 500;
+            }
+
+            .status.active {
+                background: #e8f5e8;
+                color: #2e7d32;
+            }
+
+            .status.cancelled {
+                background: #ffebee;
+                color: #c62828;
+            }
+
+            .data-actions {
+                display: flex;
+                gap: 10px;
+            }
+
+            .btn-small {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+
+            .alert {
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-weight: 500;
+            }
+
+            .alert-success {
+                background: #d4edda;
+                color: #155724;
+                border: 1px solid #c3e6cb;
+            }
+
+            .alert-error {
+                background: #f8d7da;
+                color: #721c24;
+                border: 1px solid #f5c6cb;
+            }
+
+            .loading {
+                text-align: center;
+                padding: 40px;
+                color: #666;
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 60px 20px;
+                color: #666;
+            }
+
+            .empty-state h3 {
+                font-size: 1.5em;
+                margin-bottom: 10px;
+            }
+
+            @media (max-width: 768px) {
+                .form-grid {
+                    grid-template-columns: 1fr;
+                }
+                
+                .data-grid {
+                    grid-template-columns: 1fr;
+                }
+                
+                .data-header {
+                    flex-direction: column;
+                    align-items: start;
+                }
+                
+                .data-subtitle {
+                    margin-top: 5px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>🛡️ Sistema de Emisión de Pólizas</h1>
+                <p>Gestión completa de Clientes, Planes y Pólizas</p>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('clientes')">Clientes</button>
+                <button class="tab" onclick="showTab('planes')">Planes de Seguro</button>
+                <button class="tab" onclick="showTab('polizas')">Pólizas</button>
+            </div>
+            
+            <div class="content">
+                <div id="alertContainer"></div>
+                
+                <!-- Clientes Tab -->
+                <div id="clientes-tab" class="tab-content active">
+                    <div class="form-section">
+                        <h2 id="clienteFormTitle">Registrar Nuevo Cliente</h2>
+                        <form id="clienteForm">
+                            <input type="hidden" id="clienteId">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="clienteNombres">Nombres *</label>
+                                    <input type="text" id="clienteNombres" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="clienteIdentificacion">Identificación *</label>
+                                    <input type="text" id="clienteIdentificacion" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="clienteEmail">Email</label>
+                                    <input type="email" id="clienteEmail">
+                                </div>
+                                <div class="form-group">
+                                    <label for="clienteTelefono">Teléfono</label>
+                                    <input type="text" id="clienteTelefono">
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary" id="clienteSubmitBtn">Registrar Cliente</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetClienteForm()">Limpiar</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h2>Lista de Clientes</h2>
+                        <div id="clientesContainer" class="data-grid">
+                            <div class="loading">Cargando clientes...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Planes Tab -->
+                <div id="planes-tab" class="tab-content">
+                    <div class="form-section">
+                        <h2 id="planFormTitle">Registrar Nuevo Plan</h2>
+                        <form id="planForm">
+                            <input type="hidden" id="planId">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="planNombre">Nombre del Plan *</label>
+                                    <input type="text" id="planNombre" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="planTipo">Tipo de Seguro *</label>
+                                    <select id="planTipo" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="VIDA">VIDA</option>
+                                        <option value="AUTO">AUTO</option>
+                                        <option value="SALUD">SALUD</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="planPrimaBase">Prima Base *</label>
+                                    <input type="number" id="planPrimaBase" step="0.01" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="planCoberturaMax">Cobertura Máxima *</label>
+                                    <input type="number" id="planCoberturaMax" step="0.01" required>
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary" id="planSubmitBtn">Registrar Plan</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetPlanForm()">Limpiar</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h2>Lista de Planes</h2>
+                        <div id="planesContainer" class="data-grid">
+                            <div class="loading">Cargando planes...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pólizas Tab -->
+                <div id="polizas-tab" class="tab-content">
+                    <div class="form-section">
+                        <h2 id="polizaFormTitle">Emitir Nueva Póliza</h2>
+                        <form id="polizaForm">
+                            <input type="hidden" id="polizaId">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="polizaNumeroPoliza">Número de Póliza *</label>
+                                    <input type="text" id="polizaNumeroPoliza" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="polizaFechaInicio">Fecha Inicio *</label>
+                                    <input type="date" id="polizaFechaInicio" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="polizaFechaFin">Fecha Fin *</label>
+                                    <input type="date" id="polizaFechaFin" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="polizaPrimaMensual">Prima Mensual *</label>
+                                    <input type="number" id="polizaPrimaMensual" step="0.01" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="polizaEstado">Estado *</label>
+                                    <select id="polizaEstado" required>
+                                        <option value="ACTIVA">ACTIVA</option>
+                                        <option value="CANCELADA">CANCELADA</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="polizaCliente">Cliente *</label>
+                                    <select id="polizaCliente" required>
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="polizaPlan">Plan de Seguro *</label>
+                                    <select id="polizaPlan" required>
+                                        <option value="">Seleccionar...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary" id="polizaSubmitBtn">Emitir Póliza</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetPolizaForm()">Limpiar</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h2>Lista de Pólizas</h2>
+                        <div id="polizasContainer" class="data-grid">
+                            <div class="loading">Cargando pólizas...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const API_BASE_URL = 'http://localhost:30960/api';
+            let editingClienteId = null;
+            let editingPlanId = null;
+            let editingPolizaId = null;
+
+            // Load data on page load
+            document.addEventListener('DOMContentLoaded', () => {
+                loadClientes();
+                loadPlanes();
+                loadPolizas();
+                loadClientesForSelect();
+                loadPlanesForSelect();
+            });
+
+            // Form submissions
+            document.getElementById('clienteForm').addEventListener('submit', saveCliente);
+            document.getElementById('planForm').addEventListener('submit', savePlan);
+            document.getElementById('polizaForm').addEventListener('submit', savePoliza);
+
+            // Tab switching
+            function showTab(tabName) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+                
+                // Show selected tab
+                document.getElementById(tabName + '-tab').classList.add('active');
+                event.target.classList.add('active');
+            }
+
+            // Clientes functions
+            async function loadClientes() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/clientes`);
+                    const clientes = await response.json();
+                    displayClientes(clientes);
+                } catch (error) {
+                    showAlert('Error cargando clientes: ' + error.message, 'error');
+                }
+            }
+
+            function displayClientes(clientes) {
+                const container = document.getElementById('clientesContainer');
+                if (clientes.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><h3>No hay clientes</h3><p>Registra tu primer cliente</p></div>';
+                    return;
+                }
+
+                container.innerHTML = clientes.map(cliente => `
+                    <div class="data-card">
+                        <div class="data-header">
+                            <div>
+                                <div class="data-title">${cliente.nombres}</div>
+                                <div class="data-subtitle">ID: ${cliente.identificacion}</div>
+                            </div>
+                        </div>
+                        <div class="data-description">
+                            <strong>Email:</strong> ${cliente.email || 'No especificado'}<br>
+                            <strong>Teléfono:</strong> ${cliente.telefono || 'No especificado'}
+                        </div>
+                        <div class="data-actions">
+                            <button class="btn btn-warning btn-small" onclick="editCliente(${cliente.id})">Editar</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteCliente(${cliente.id})">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            async function saveCliente(e) {
+                e.preventDefault();
+                const formData = {
+                    nombres: document.getElementById('clienteNombres').value,
+                    identificacion: document.getElementById('clienteIdentificacion').value,
+                    email: document.getElementById('clienteEmail').value,
+                    telefono: document.getElementById('clienteTelefono').value
+                };
+
+                try {
+                    const url = editingClienteId ? `${API_BASE_URL}/clientes/${editingClienteId}` : `${API_BASE_URL}/clientes`;
+                    const method = editingClienteId ? 'PUT' : 'POST';
+                    
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (!response.ok) throw new Error('Error guardando cliente');
+
+                    showAlert(`Cliente ${editingClienteId ? 'actualizado' : 'registrado'} exitosamente!`, 'success');
+                    resetClienteForm();
+                    loadClientes();
+                    loadClientesForSelect();
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'error');
+                }
+            }
+
+            async function editCliente(id) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/clientes/${id}`);
+                    const cliente = await response.json();
+                    
+                    document.getElementById('clienteId').value = cliente.id;
+                    document.getElementById('clienteNombres').value = cliente.nombres;
+                    document.getElementById('clienteIdentificacion').value = cliente.identificacion;
+                    document.getElementById('clienteEmail').value = cliente.email || '';
+                    document.getElementById('clienteTelefono').value = cliente.telefono || '';
+                    
+                    document.getElementById('clienteFormTitle').textContent = 'Editar Cliente';
+                    document.getElementById('clienteSubmitBtn').textContent = 'Actualizar Cliente';
+                    editingClienteId = id;
+                } catch (error) {
+                    showAlert('Error cargando cliente: ' + error.message, 'error');
+                }
+            }
+
+            async function deleteCliente(id) {
+                if (!confirm('¿Estás seguro de eliminar este cliente?')) return;
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/clientes/${id}`, { method: 'DELETE' });
+                    if (!response.ok) throw new Error('Error eliminando cliente');
+
+                    showAlert('Cliente eliminado exitosamente!', 'success');
+                    loadClientes();
+                    loadClientesForSelect();
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'error');
+                }
+            }
+
+            function resetClienteForm() {
+                document.getElementById('clienteForm').reset();
+                document.getElementById('clienteId').value = '';
+                document.getElementById('clienteFormTitle').textContent = 'Registrar Nuevo Cliente';
+                document.getElementById('clienteSubmitBtn').textContent = 'Registrar Cliente';
+                editingClienteId = null;
+            }
+
+            async function loadClientesForSelect() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/clientes`);
+                    const clientes = await response.json();
+                    const select = document.getElementById('polizaCliente');
+                    select.innerHTML = '<option value="">Seleccionar...</option>';
+                    clientes.forEach(cliente => {
+                        select.innerHTML += `<option value="${cliente.id}">${cliente.nombres} (${cliente.identificacion})</option>`;
+                    });
+                } catch (error) {
+                    console.error('Error cargando clientes para select:', error);
+                }
+            }
+
+            // Planes functions
+            async function loadPlanes() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/planes-seguro`);
+                    const planes = await response.json();
+                    displayPlanes(planes);
+                } catch (error) {
+                    showAlert('Error cargando planes: ' + error.message, 'error');
+                }
+            }
+
+            function displayPlanes(planes) {
+                const container = document.getElementById('planesContainer');
+                if (planes.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><h3>No hay planes</h3><p>Registra tu primer plan</p></div>';
+                    return;
+                }
+
+                container.innerHTML = planes.map(plan => `
+                    <div class="data-card">
+                        <div class="data-header">
+                            <div>
+                                <div class="data-title">${plan.nombre}</div>
+                                <div class="data-subtitle">${plan.tipo}</div>
+                            </div>
+                        </div>
+                        <div class="data-price">$${plan.primaBase.toFixed(2)} / mes</div>
+                        <div class="data-description">
+                            <strong>Cobertura Máxima:</strong> $${plan.coberturaMax.toFixed(2)}
+                        </div>
+                        <div class="data-actions">
+                            <button class="btn btn-warning btn-small" onclick="editPlan(${plan.id})">Editar</button>
+                            <button class="btn btn-danger btn-small" onclick="deletePlan(${plan.id})">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            async function savePlan(e) {
+                e.preventDefault();
+                const formData = {
+                    nombre: document.getElementById('planNombre').value,
+                    tipo: document.getElementById('planTipo').value,
+                    primaBase: parseFloat(document.getElementById('planPrimaBase').value),
+                    coberturaMax: parseFloat(document.getElementById('planCoberturaMax').value)
+                };
+
+                try {
+                    const url = editingPlanId ? `${API_BASE_URL}/planes-seguro/${editingPlanId}` : `${API_BASE_URL}/planes-seguro`;
+                    const method = editingPlanId ? 'PUT' : 'POST';
+                    
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (!response.ok) throw new Error('Error guardando plan');
+
+                    showAlert(`Plan ${editingPlanId ? 'actualizado' : 'registrado'} exitosamente!`, 'success');
+                    resetPlanForm();
+                    loadPlanes();
+                    loadPlanesForSelect();
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'error');
+                }
+            }
+
+            async function editPlan(id) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/planes-seguro/${id}`);
+                    const plan = await response.json();
+                    
+                    document.getElementById('planId').value = plan.id;
+                    document.getElementById('planNombre').value = plan.nombre;
+                    document.getElementById('planTipo').value = plan.tipo;
+                    document.getElementById('planPrimaBase').value = plan.primaBase;
+                    document.getElementById('planCoberturaMax').value = plan.coberturaMax;
+                    
+                    document.getElementById('planFormTitle').textContent = 'Editar Plan';
+                    document.getElementById('planSubmitBtn').textContent = 'Actualizar Plan';
+                    editingPlanId = id;
+                } catch (error) {
+                    showAlert('Error cargando plan: ' + error.message, 'error');
+                }
+            }
+
+            async function deletePlan(id) {
+                if (!confirm('¿Estás seguro de eliminar este plan?')) return;
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/planes-seguro/${id}`, { method: 'DELETE' });
+                    if (!response.ok) throw new Error('Error eliminando plan');
+
+                    showAlert('Plan eliminado exitosamente!', 'success');
+                    loadPlanes();
+                    loadPlanesForSelect();
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'error');
+                }
+            }
+
+            function resetPlanForm() {
+                document.getElementById('planForm').reset();
+                document.getElementById('planId').value = '';
+                document.getElementById('planFormTitle').textContent = 'Registrar Nuevo Plan';
+                document.getElementById('planSubmitBtn').textContent = 'Registrar Plan';
+                editingPlanId = null;
+            }
+
+            async function loadPlanesForSelect() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/planes-seguro`);
+                    const planes = await response.json();
+                    const select = document.getElementById('polizaPlan');
+                    select.innerHTML = '<option value="">Seleccionar...</option>';
+                    planes.forEach(plan => {
+                        select.innerHTML += `<option value="${plan.id}">${plan.nombre} (${plan.tipo})</option>`;
+                    });
+                } catch (error) {
+                    console.error('Error cargando planes para select:', error);
+                }
+            }
+
+            // Pólizas functions
+            async function loadPolizas() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/polizas`);
+                    const polizas = await response.json();
+                    displayPolizas(polizas);
+                } catch (error) {
+                    showAlert('Error cargando pólizas: ' + error.message, 'error');
+                }
+            }
+
+            function displayPolizas(polizas) {
+                const container = document.getElementById('polizasContainer');
+                if (polizas.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><h3>No hay pólizas</h3><p>Emite tu primera póliza</p></div>';
+                    return;
+                }
+
+                container.innerHTML = polizas.map(poliza => `
+                    <div class="data-card">
+                        <div class="data-header">
+                            <div>
+                                <div class="data-title">Póliza: ${poliza.numeroPoliza}</div>
+                                <div class="data-subtitle">${poliza.estado}</div>
+                            </div>
+                        </div>
+                        <div class="data-price">$${poliza.primaMensual.toFixed(2)} / mes</div>
+                        <div class="data-description">
+                            <strong>Cliente:</strong> ${poliza.clienteNombres}<br>
+                            <strong>Plan:</strong> ${poliza.planSeguroNombre}<br>
+                            <strong>Periodo:</strong> ${poliza.fechaInicio} a ${poliza.fechaFin}
+                        </div>
+                        <div class="data-actions">
+                            <button class="btn btn-warning btn-small" onclick="editPoliza(${poliza.id})">Editar</button>
+                            <button class="btn btn-danger btn-small" onclick="deletePoliza(${poliza.id})">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            async function savePoliza(e) {
+                e.preventDefault();
+                const formData = {
+                    numeroPoliza: document.getElementById('polizaNumeroPoliza').value,
+                    fechaInicio: document.getElementById('polizaFechaInicio').value,
+                    fechaFin: document.getElementById('polizaFechaFin').value,
+                    primaMensual: parseFloat(document.getElementById('polizaPrimaMensual').value),
+                    estado: document.getElementById('polizaEstado').value,
+                    clienteId: parseInt(document.getElementById('polizaCliente').value),
+                    planSeguroId: parseInt(document.getElementById('polizaPlan').value)
+                };
+
+                try {
+                    const url = editingPolizaId ? `${API_BASE_URL}/polizas/${editingPolizaId}` : `${API_BASE_URL}/polizas`;
+                    const method = editingPolizaId ? 'PUT' : 'POST';
+                    
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (!response.ok) throw new Error('Error guardando póliza');
+
+                    showAlert(`Póliza ${editingPolizaId ? 'actualizada' : 'emitida'} exitosamente!`, 'success');
+                    resetPolizaForm();
+                    loadPolizas();
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'error');
+                }
+            }
+
+            async function editPoliza(id) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/polizas/${id}`);
+                    const poliza = await response.json();
+                    
+                    document.getElementById('polizaId').value = poliza.id;
+                    document.getElementById('polizaNumeroPoliza').value = poliza.numeroPoliza;
+                    document.getElementById('polizaFechaInicio').value = poliza.fechaInicio;
+                    document.getElementById('polizaFechaFin').value = poliza.fechaFin;
+                    document.getElementById('polizaPrimaMensual').value = poliza.primaMensual;
+                    document.getElementById('polizaEstado').value = poliza.estado;
+                    document.getElementById('polizaCliente').value = poliza.clienteId;
+                    document.getElementById('polizaPlan').value = poliza.planSeguroId;
+                    
+                    document.getElementById('polizaFormTitle').textContent = 'Editar Póliza';
+                    document.getElementById('polizaSubmitBtn').textContent = 'Actualizar Póliza';
+                    editingPolizaId = id;
+                } catch (error) {
+                    showAlert('Error cargando póliza: ' + error.message, 'error');
+                }
+            }
+
+            async function deletePoliza(id) {
+                if (!confirm('¿Estás seguro de eliminar esta póliza?')) return;
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/polizas/${id}`, { method: 'DELETE' });
+                    if (!response.ok) throw new Error('Error eliminando póliza');
+
+                    showAlert('Póliza eliminada exitosamente!', 'success');
+                    loadPolizas();
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'error');
+                }
+            }
+
+            function resetPolizaForm() {
+                document.getElementById('polizaForm').reset();
+                document.getElementById('polizaId').value = '';
+                document.getElementById('polizaFormTitle').textContent = 'Emitir Nueva Póliza';
+                document.getElementById('polizaSubmitBtn').textContent = 'Emitir Póliza';
+                editingPolizaId = null;
+            }
+
+            // Utility functions
+            function showAlert(message, type) {
+                const alertContainer = document.getElementById('alertContainer');
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type}`;
+                alert.textContent = message;
+                
+                alertContainer.appendChild(alert);
+                
+                setTimeout(() => {
+                    alert.remove();
+                }, 5000);
+            }
+        </script>
+    </body>
+    </html>

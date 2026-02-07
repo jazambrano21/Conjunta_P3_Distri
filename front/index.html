@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sistema Distribuido - 3 APIs</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        h1 { text-align: center; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        input, select { width: 200px; margin: 5px; padding: 5px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Sistema Distribuido - 3 APIs</h1>
+
+    <div class="section">
+        <h2>1. Cliente-Service (MySQL)</h2>
+        <form id="clienteForm">
+            <input type="text" id="clienteNombres" placeholder="Nombres">
+            <input type="text" id="clienteIdentificacion" placeholder="Identificacion">
+            <input type="email" id="clienteEmail" placeholder="Email">
+            <input type="text" id="clienteTelefono" placeholder="Telefono">
+            <button type="button" onclick="guardarCliente()">Guardar Cliente</button>
+        </form>
+        <div id="clientesLista"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. PlanSeguro-Service (PostgreSQL)</h2>
+        <form id="planForm">
+            <input type="text" id="planNombre" placeholder="Nombre del Plan">
+            <select id="planTipo">
+                <option value="VIDA">VIDA</option>
+                <option value="AUTO">AUTO</option>
+                <option value="SALUD">SALUD</option>
+            </select>
+            <input type="number" id="planPrimaBase" placeholder="Prima Base">
+            <input type="number" id="planCobertura" placeholder="Cobertura Max">
+            <button type="button" onclick="guardarPlan()">Guardar Plan</button>
+        </form>
+        <div id="planesLista"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Poliza-Service (PostgreSQL)</h2>
+        <form id="polizaForm">
+            <input type="text" id="polizaNumero" placeholder="Numero Poliza">
+            <input type="date" id="polizaFechaInicio">
+            <input type="date" id="polizaFechaFin">
+            <input type="number" id="polizaPrima" placeholder="Prima Mensual">
+            <select id="polizaEstado">
+                <option value="ACTIVA">ACTIVA</option>
+                <option value="CANCELADA">CANCELADA</option>
+            </select>
+            <input type="number" id="polizaClienteId" placeholder="ID Cliente">
+            <input type="number" id="polizaPlanId" placeholder="ID Plan Seguro">
+            <button type="button" onclick="guardarPoliza()">Guardar Poliza</button>
+        </form>
+        <div id="polizasLista"></div>
+    </div>
+
+    <script>
+        const API_CLIENTES = 'http://localhost:30080/api/clientes';
+        const API_PLANES = 'http://localhost:30081/api/planes-seguro';
+        const API_POLIZAS = 'http://localhost:30082/api/polizas';
+
+        window.onload = function() {
+            cargarClientes();
+            cargarPlanes();
+            cargarPolizas();
+        };
+
+        async function cargarClientes() {
+            try {
+                const response = await fetch(API_CLIENTES);
+                const clientes = await response.json();
+                let html = '<table><tr><th>ID</th><th>Nombres</th><th>Identificacion</th><th>Email</th><th>Telefono</th></tr>';
+                clientes.forEach(c => {
+                    html += `<tr><td>${c.id}</td><td>${c.nombres}</td><td>${c.identificacion}</td><td>${c.email}</td><td>${c.telefono}</td></tr>`;
+                });
+                html += '</table>';
+                document.getElementById('clientesLista').innerHTML = html;
+            } catch (e) {
+                document.getElementById('clientesLista').innerHTML = 'Error cargando clientes';
+            }
+        }
+
+        async function guardarCliente() {
+            const data = {
+                nombres: document.getElementById('clienteNombres').value,
+                identificacion: document.getElementById('clienteIdentificacion').value,
+                email: document.getElementById('clienteEmail').value,
+                telefono: document.getElementById('clienteTelefono').value
+            };
+            try {
+                await fetch(API_CLIENTES, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+                cargarClientes();
+                document.getElementById('clienteForm').reset();
+            } catch (e) {
+                alert('Error guardando cliente');
+            }
+        }
+
+        async function cargarPlanes() {
+            try {
+                const response = await fetch(API_PLANES);
+                const planes = await response.json();
+                let html = '<table><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Prima Base</th><th>Cobertura</th></tr>';
+                planes.forEach(p => {
+                    html += `<tr><td>${p.id}</td><td>${p.nombre}</td><td>${p.tipo}</td><td>${p.primaBase}</td><td>${p.coberturaMax}</td></tr>`;
+                });
+                html += '</table>';
+                document.getElementById('planesLista').innerHTML = html;
+            } catch (e) {
+                document.getElementById('planesLista').innerHTML = 'Error cargando planes';
+            }
+        }
+
+        async function guardarPlan() {
+            const data = {
+                nombre: document.getElementById('planNombre').value,
+                tipo: document.getElementById('planTipo').value,
+                primaBase: parseFloat(document.getElementById('planPrimaBase').value),
+                coberturaMax: parseFloat(document.getElementById('planCobertura').value)
+            };
+            try {
+                await fetch(API_PLANES, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+                cargarPlanes();
+                document.getElementById('planForm').reset();
+            } catch (e) {
+                alert('Error guardando plan');
+            }
+        }
+
+        async function cargarPolizas() {
+            try {
+                const response = await fetch(API_POLIZAS);
+                const polizas = await response.json();
+                let html = '<table><tr><th>ID</th><th>Numero</th><th>Inicio</th><th>Fin</th><th>Prima</th><th>Estado</th><th>ClienteID</th><th>PlanID</th></tr>';
+                polizas.forEach(p => {
+                    html += `<tr><td>${p.id}</td><td>${p.numeroPoliza}</td><td>${p.fechaInicio}</td><td>${p.fechaFin}</td><td>${p.primaMensual}</td><td>${p.estado}</td><td>${p.clienteId}</td><td>${p.planSeguroId}</td></tr>`;
+                });
+                html += '</table>';
+                document.getElementById('polizasLista').innerHTML = html;
+            } catch (e) {
+                document.getElementById('polizasLista').innerHTML = 'Error cargando polizas';
+            }
+        }
+
+        async function guardarPoliza() {
+            const data = {
+                numeroPoliza: document.getElementById('polizaNumero').value,
+                fechaInicio: document.getElementById('polizaFechaInicio').value,
+                fechaFin: document.getElementById('polizaFechaFin').value,
+                primaMensual: parseFloat(document.getElementById('polizaPrima').value),
+                estado: document.getElementById('polizaEstado').value,
+                clienteId: parseInt(document.getElementById('polizaClienteId').value),
+                planSeguroId: parseInt(document.getElementById('polizaPlanId').value)
+            };
+            try {
+                await fetch(API_POLIZAS, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+                cargarPolizas();
+                document.getElementById('polizaForm').reset();
+            } catch (e) {
+                alert('Error guardando poliza');
+            }
+        }
+    </script>
+</body>
+</html>

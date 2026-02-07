@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: planseguros-service-deployment
+  labels:
+    app: planseguros-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: planseguros-service
+  template:
+    metadata:
+      labels:
+        app: planseguros-service
+    spec:
+      containers:
+      - name: planseguros-service
+        image: planseguros-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8088
+        env:
+        - name: PLANSEGUROS_DB_URL
+          value: "jdbc:postgresql://planseguros-db-service:5432/planseguros_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC"
+        - name: PLANSEGUROS_DB_USERNAME
+          value: "postgres"
+        - name: PLANSEGUROS_DB_PASSWORD
+          value: "postgrespassword"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: planseguros-service-service
+spec:
+  selector:
+    app: planseguros-service
+  ports:
+    - protocol: TCP
+      port: 8088
+      targetPort: 8088
+  type: NodePort

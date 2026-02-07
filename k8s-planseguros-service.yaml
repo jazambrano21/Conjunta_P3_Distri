@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: planseguros-service-deployment
+  labels:
+    app: planseguros-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: planseguros-service
+  template:
+    metadata:
+      labels:
+        app: planseguros-service
+    spec:
+      containers:
+      - name: planseguros-service
+        image: planseguros-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8088
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:postgresql://planseguros-db:5432/planseguros_db"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "postgres"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "postgrespassword"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: planseguros-service
+spec:
+  selector:
+    app: planseguros-service
+  ports:
+  - port: 8088
+    targetPort: 8088
+    nodePort: 30081
+  type: NodePort

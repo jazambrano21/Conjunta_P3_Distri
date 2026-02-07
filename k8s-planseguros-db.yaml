@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: planseguros-db-deployment
+  labels:
+    app: planseguros-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: planseguros-db
+  template:
+    metadata:
+      labels:
+        app: planseguros-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_DB
+          value: "planseguros_db"
+        - name: POSTGRES_USER
+          value: "postgres"
+        - name: POSTGRES_PASSWORD
+          value: "postgrespassword"
+        volumeMounts:
+        - name: planseguros-storage
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: planseguros-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: planseguros-db
+spec:
+  selector:
+    app: planseguros-db
+  ports:
+  - port: 5432
+    targetPort: 5432
+  type: ClusterIP

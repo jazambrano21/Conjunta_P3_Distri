@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: poliza-db-deployment
+  labels:
+    app: poliza-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: poliza-db
+  template:
+    metadata:
+      labels:
+        app: poliza-db
+    spec:
+      containers:
+      - name: poliza-db
+        image: postgres:15
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_DB
+          value: "poliza_db"
+        - name: POSTGRES_USER
+          value: "postgres"
+        - name: POSTGRES_PASSWORD
+          value: "postgrespassword"
+        volumeMounts:
+        - name: poliza-persistent-storage
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: poliza-persistent-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: poliza-db-service
+spec:
+  selector:
+    app: poliza-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+  type: ClusterIP

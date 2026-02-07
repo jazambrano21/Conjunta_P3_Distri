@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polizas-service-deployment
+  labels:
+    app: polizas-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: polizas-service
+  template:
+    metadata:
+      labels:
+        app: polizas-service
+    spec:
+      containers:
+      - name: polizas-service
+        image: polizas-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8086
+        env:
+        - name: POLIZAS_DB_URL
+          value: "jdbc:mysql://polizas-db-service:3306/polizas_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+        - name: POLIZAS_DB_USERNAME
+          value: "root"
+        - name: POLIZAS_DB_PASSWORD
+          value: "rootpassword"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: polizas-service-service
+spec:
+  selector:
+    app: polizas-service
+  ports:
+    - protocol: TCP
+      port: 8086
+      targetPort: 8086
+  type: NodePort

@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service-deployment
+  labels:
+    app: catalog-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog-service
+  template:
+    metadata:
+      labels:
+        app: catalog-service
+    spec:
+      containers:
+      - name: catalog-service
+        image: catalog-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8088
+        env:
+        - name: CATALOG_DB_URL
+          value: "jdbc:postgresql://catalog-db-service:5432/catalog_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC"
+        - name: CATALOG_DB_USERNAME
+          value: "postgres"
+        - name: CATALOG_DB_PASSWORD
+          value: "postgrespassword"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service-service
+spec:
+  selector:
+    app: catalog-service
+  ports:
+    - protocol: TCP
+      port: 8088
+      targetPort: 8088
+  type: NodePort
